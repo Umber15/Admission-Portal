@@ -1,0 +1,818 @@
+#include "iostream"
+#include <cstring>
+using namespace std;
+
+struct Address
+{
+    char city[10];
+    char housenum[10];
+    char street[10];
+};
+
+struct Age
+{
+    int month;
+    int date;
+    int year;
+};
+
+struct AdmissionForm
+{
+    int form_num;
+    Age age;
+    char app_name[15];
+    char phone_num[12];
+    char app_nic[15];
+    char discipline[6];  
+    Address address;
+    float metric_per, inter_per, avg_per;
+    bool ismuslim;
+};
+
+// FUNCTION FOR MENU
+void menu()
+{
+    cout << "\n---------------------------------------------------------------------\n";
+    cout << "|  Press 1 to issue admission form                                  |\n";
+    cout << "|  Press 2 to view all applicants                                   |\n";
+    cout << "|  Press 3 to view discipline wise applicants                       |\n";
+    cout << "|  Press 4 to search                                                |\n";
+    cout << "|  Press 5 to sort                                                  |\n";
+    cout << "|  Press 6 to view list of eligible students                        |\n";
+    cout << "|  Press 7 to view list of ineligible students                      |\n";
+    cout << "|  Press 8 to edit                                                  |\n";
+    cout << "|  Press 9 to view merit list                                       |\n";
+    cout << "|  Press 10 to exit                                                 |\n";
+    cout << "---------------------------------------------------------------------\n";
+    cout << "Enter your choice: ";
+}
+
+// FUNCTION FOR EDIT MENU
+void menu1()
+{
+    cout << "\nPress 1 to edit name\n";
+    cout << "Press 2 to edit CNIC\n";
+    cout << "Press 3 to edit phone #\n";
+    cout << "Press 4 to edit city\n";
+    cout << "Press 5 to edit house number\n";
+    cout << "Press 6 to edit street #\n";
+    cout << "Press 7 to edit discipline\n";
+    cout << "Press 8 to edit matric %\n";
+    cout << "Press 9 to edit inter %\n";
+    cout << "Press 10 to exit editing\n";
+    cout << "Enter your choice: ";
+}
+
+// FUNCTION FOR FINDING LENGTH
+int length(const char arr[])
+{
+    int len = 0;
+    while (arr[len] != '\0')
+    {
+        len++;
+    }
+    return len;
+}
+
+// FUNCTION FOR COMPARISON OF TWO CHARACTER ARRAYS
+bool compare(char arr1[], char arr2[])
+{
+    int len1 = length(arr1);
+    int len2 = length(arr2);
+    if (len1 != len2)
+        return false;
+    for (int i = 0; i < len1; i++)
+    {
+        if (arr1[i] != arr2[i])
+            return false;
+    }
+    return true;
+}
+
+// SWAPPING FOR SELECTION SORT
+void swap(AdmissionForm& a, AdmissionForm& b) {
+    AdmissionForm temp = a;
+    a = b;
+    b = temp;
+}
+
+// SELECTION SORT ON NAME
+void selectionSort(AdmissionForm arr[], int n) {
+    for (int i = 0; i < n - 1; ++i) {
+        int minIndex = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (strcmp(arr[j].app_name, arr[minIndex].app_name) < 0) {
+                minIndex = j;
+            }
+        }
+        swap(arr[i], arr[minIndex]);
+    }
+}
+
+// SELECTION SORT ON CNIC
+void selectionsort(AdmissionForm arr[], int n) {
+    for (int i = 0; i < n - 1; ++i) {
+        int minIndex = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (strcmp(arr[j].app_nic, arr[minIndex].app_nic) < 0) {
+                minIndex = j;
+            }
+        }
+        swap(arr[i], arr[minIndex]);
+    }
+}
+
+// CHECKING WHETHER NAME IS VALID
+bool chkname(char arr[])
+{
+    for (int i = 0; i < (length(arr)); i++)
+    {
+        if (!((arr[i] >= 'a' && arr[i] <= 'z') || (arr[i] >= 'A' && arr[i] <= 'Z') || arr[i] == '_'))
+        {
+            return false;
+        }
+    }
+    return true;  // Fixed: added return true
+}
+
+// CHK THAT IS IT ALPHABET
+bool chk_alpha(char arr[])
+{
+    for (int i = 0; i < (length(arr)); i++)
+    {
+        if (!((arr[i] >= 'a' && arr[i] <= 'z') || (arr[i] >= 'A' && arr[i] <= 'Z')))
+        {
+            return false;
+        }
+    }
+    return true;  // Fixed: added return true
+}
+
+// CHK WHETHER IT IS NUMBER OR NOT
+bool chk_num(const char arr[])
+{
+    for (int i = 0; i < (length(arr)); i++)
+    {
+        if (!((arr[i] >= '0' && arr[i] <= '9')))
+        {
+            return false;
+        }
+    }
+    return true;  // Fixed: added return true
+}
+
+// SORT ON THE BASE OF AVERAGE PERCENTAGE
+void sortByAvg(AdmissionForm aar[], int size)
+{
+    for (int i = 0; i < size - 1; i++)
+    {
+        int maxindex = i;
+        for (int j = i + 1; j < size; j++)
+        {
+            if (aar[j].avg_per > aar[maxindex].avg_per)
+            {
+                maxindex = j;
+            }
+        }
+        swap(aar[i], aar[maxindex]);
+    }
+}
+
+// CHK ARRAY CONTAINS ALPHABETS OR NOT
+bool isAlphabet(char* arr, int size) {
+    for (int i = 0; i < size; ++i) {
+        if (!((arr[i] >= 'A' && arr[i] <= 'Z') || (arr[i] >= 'a' && arr[i] <= 'z'))) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Function to display a single applicant
+void displayApplicant(AdmissionForm& form) {
+    cout << form.form_num << "\t";
+    cout << form.app_name << "\t";
+    cout << form.age.date << "/" << form.age.month << "/" << form.age.year << "\t";
+    cout << form.app_nic << "\t";
+    cout << form.phone_num << "\t";
+    cout << form.address.city << "\t";
+    cout << form.address.housenum << "\t";
+    cout << form.address.street << "\t";
+    cout << form.discipline << "\t";
+    cout << form.metric_per << "\t";
+    cout << form.inter_per << "\t";
+    cout << form.avg_per << "\t";
+    if (form.ismuslim == true)
+    {
+        cout << "MUSLIM\n";
+    }
+    else
+    {
+        cout << "NON-MUSLIM\n";
+    }
+}
+
+// Function to display header
+void displayHeader() {
+    cout << "Form#\tName\tDOB\tNIC\tPhone#\tCity\tHouse#\tStrt#\tDisc\tMper\tIper\tAvg per\tRELIGION\n";
+    cout << "--------------------------------------------------------------------------------------------------------\n";
+}
+
+// HERE STARTS THE MAIN FUNCTION
+int main()  // Changed void to int
+{
+    int issue_forms = 0;
+    int total_form = 5;
+    AdmissionForm* forms = new AdmissionForm[total_form];
+    int userchoice, index = 0;
+    
+    cout << "_____________________________________________________________________\n";
+    cout << "|                       WELCOME TO ADMISSION PORTAL                           |\n";
+    cout << "_____________________________________________________________________\n";
+
+    do
+    {
+        menu();
+        cin >> userchoice;
+
+        // ISSUE ADMISSION FORMS
+        if (userchoice == 1)
+        {
+            if (index == total_form)
+            {
+                cout << "\n*** All forms are issued ***\n";
+            }
+            else
+            {
+                issue_forms = issue_forms + 1;
+                forms[index].form_num = index + 1;
+                cout << "\n--- Issuing Form #" << forms[index].form_num << " ---\n";
+                
+                cout << "Enter applicant name (use underscore instead of space): ";
+                cin >> forms[index].app_name;
+                while (!chkname(forms[index].app_name))
+                {
+                    cout << "Invalid name! Use only letters and underscores. Re-enter: ";
+                    cin >> forms[index].app_name;
+                }
+                
+                cout << "Enter date of birth:\n";
+                cout << "Date (1-31): ";
+                cin >> forms[index].age.date;
+                while (forms[index].age.date < 1 || forms[index].age.date > 31)
+                {
+                    cout << "Invalid date! Enter (1-31): ";
+                    cin >> forms[index].age.date;
+                }
+                
+                cout << "Month (1-12): ";
+                cin >> forms[index].age.month;
+                while (forms[index].age.month < 1 || forms[index].age.month > 12)
+                {
+                    cout << "Invalid month! Enter (1-12): ";
+                    cin >> forms[index].age.month;
+                }
+                
+                cout << "Year (like: 2004): ";
+                cin >> forms[index].age.year;
+                
+                if (forms[index].age.year >= 1997 && forms[index].age.year <= 2006)
+                {
+                    cout << "Enter NIC (without hyphens): ";
+                    cin >> forms[index].app_nic;
+                    while (!chk_num(forms[index].app_nic))
+                    {
+                        cout << "Invalid CNIC! Use only numbers. Re-enter: ";
+                        cin >> forms[index].app_nic;
+                    }
+                    
+                    cout << "Enter phone number: ";
+                    cin >> forms[index].phone_num;
+                    while (!chk_num(forms[index].phone_num))
+                    {
+                        cout << "Invalid phone #! Use only numbers. Re-enter: ";
+                        cin >> forms[index].phone_num;
+                    }
+                    
+                    cout << "Enter city: ";
+                    cin >> forms[index].address.city;
+                    while (!chk_alpha(forms[index].address.city))
+                    {
+                        cout << "Invalid city name! Use only letters. Re-enter: ";
+                        cin >> forms[index].address.city;
+                    }
+                    
+                    cout << "Enter house #: ";
+                    cin >> forms[index].address.housenum;
+                    while (!chk_num(forms[index].address.housenum))
+                    {
+                        cout << "Invalid house #! Use only numbers. Re-enter: ";
+                        cin >> forms[index].address.housenum;
+                    }
+                    
+                    cout << "Enter street #: ";
+                    cin >> forms[index].address.street;
+                    while (!chk_num(forms[index].address.street))
+                    {
+                        cout << "Invalid street #! Use only numbers. Re-enter: ";
+                        cin >> forms[index].address.street;
+                    }
+                    
+                    cout << "Enter Metric %: ";
+                    cin >> forms[index].metric_per;
+                    while (forms[index].metric_per < 0 || forms[index].metric_per > 100)
+                    {
+                        cout << "Invalid %! Enter (0-100): ";
+                        cin >> forms[index].metric_per;
+                    }
+                    
+                    cout << "Enter Inter %: ";
+                    cin >> forms[index].inter_per;
+                    while (forms[index].inter_per < 0 || forms[index].inter_per > 100)
+                    {
+                        cout << "Invalid %! Enter (0-100): ";
+                        cin >> forms[index].inter_per;
+                    }
+                    
+                    forms[index].avg_per = (forms[index].metric_per + forms[index].inter_per) / 2;
+                    cout << "Average percentage: " << forms[index].avg_per << "\n";
+                    
+                    cout << "Enter discipline (BSCS/BSAI/BSSE): ";
+                    cin >> forms[index].discipline;
+                    while (!chk_alpha(forms[index].discipline))
+                    {
+                        cout << "Invalid discipline! Re-enter: ";
+                        cin >> forms[index].discipline;
+                    }
+                    
+                    cout << "Press M if you are Muslim, any other key for Non-Muslim: ";
+                    char ch;
+                    cin >> ch;
+                    forms[index].ismuslim = (ch == 'M' || ch == 'm');
+                    cout << (forms[index].ismuslim ? "MUSLIM\n" : "NON-MUSLIM\n");
+                    
+                    cout << "\n*** Form issued successfully! ***\n";
+                    index++;
+                }
+                else
+                {
+                    cout << "\n*** You are ineligible for admission due to age criteria ***\n";
+                    cout << "Age must be between 1997 and 2006\n";
+                    issue_forms--;  // Decrement since we didn't complete the form
+                }
+            }
+        }
+
+        // VIEW ALL APPLICANTS
+        else if (userchoice == 2)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                cout << "\n--- ALL APPLICANTS ---\n";
+                displayHeader();
+                for (int i = 0; i < index; i++)
+                {
+                    displayApplicant(forms[i]);
+                }
+            }
+        }
+
+        // VIEW DISCIPLINE WISE APPLICANTS
+        else if (userchoice == 3)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                cout << "Enter discipline (BSCS/BSAI/BSSE): ";
+                char dis[6];
+                cin >> dis;
+                bool found = false;
+                
+                cout << "\n--- " << dis << " APPLICANTS ---\n";
+                displayHeader();
+                
+                for (int i = 0; i < index; i++)
+                {
+                    if (compare(dis, forms[i].discipline))
+                    {
+                        displayApplicant(forms[i]);
+                        found = true;
+                    }
+                }
+                
+                if (!found)
+                {
+                    cout << "\n*** No applicants found for " << dis << " ***\n";
+                }
+            }
+        }
+
+        // TO SEARCH THROUGH FORMS
+        else if (userchoice == 4)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                cout << "\nSearch by:\n";
+                cout << "Press N for NIC\n";
+                cout << "Press F for Form Number\n";
+                cout << "Press X for Name\n";
+                cout << "Your choice: ";
+                char ch = 0;
+                cin >> ch;
+                
+                if (ch == 'n' || ch == 'N')
+                {
+                    char nic[15];
+                    cout << "Enter NIC to search: ";
+                    cin >> nic;
+                    bool found = false;
+                    
+                    for (int i = 0; i < index; i++)
+                    {
+                        if (compare(nic, forms[i].app_nic))
+                        {
+                            cout << "\n*** Applicant Found! ***\n";
+                            displayHeader();
+                            displayApplicant(forms[i]);
+                            found = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!found)
+                    {
+                        cout << "\n*** No applicant found with NIC: " << nic << " ***\n";
+                    }
+                }
+                else if (ch == 'f' || ch == 'F')
+                {
+                    int choice;
+                    cout << "Enter form number to search: ";
+                    cin >> choice;
+                    
+                    if (choice < 1 || choice > total_form)
+                    {
+                        cout << "\n*** Invalid form number ***\n";
+                    }
+                    else if (choice > issue_forms)
+                    {
+                        cout << "\n*** Form #" << choice << " has not been issued yet ***\n";
+                    }
+                    else
+                    {
+                        int ind = choice - 1;
+                        cout << "\n*** Applicant Found! ***\n";
+                        displayHeader();
+                        displayApplicant(forms[ind]);
+                    }
+                }
+                else if (ch == 'x' || ch == 'X')
+                {
+                    char name_srch[15];
+                    cout << "Enter name to search: ";
+                    cin >> name_srch;
+                    bool found = false;
+                    
+                    for (int i = 0; i < index; i++)
+                    {
+                        if (compare(name_srch, forms[i].app_name))
+                        {
+                            cout << "\n*** Applicant Found! ***\n";
+                            displayHeader();
+                            displayApplicant(forms[i]);
+                            found = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!found)
+                    {
+                        cout << "\n*** No applicant found with name: " << name_srch << " ***\n";
+                    }
+                }
+                else
+                {
+                    cout << "\n*** Invalid search option ***\n";
+                }
+            }
+        }
+
+        // SELECTION SORT
+        else if (userchoice == 5)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                cout << "\nSort by:\n";
+                cout << "Press N to sort by Name\n";
+                cout << "Press F to sort by Form Number\n";
+                cout << "Press R to sort by CNIC\n";
+                cout << "Your choice: ";
+                char ch;
+                cin >> ch;
+                
+                if (ch == 'n' || ch == 'N')
+                {
+                    selectionSort(forms, index);
+                    cout << "\n--- SORTED BY NAME ---\n";
+                }
+                else if (ch == 'r' || ch == 'R')
+                {
+                    selectionsort(forms, index);
+                    cout << "\n--- SORTED BY CNIC ---\n";
+                }
+                else if (ch == 'f' || ch == 'F')
+                {
+                    cout << "\n--- SORTED BY FORM NUMBER ---\n";
+                }
+                else
+                {
+                    cout << "\n*** Invalid option ***\n";
+                    continue;
+                }
+                
+                displayHeader();
+                for (int i = 0; i < index; i++)
+                {
+                    displayApplicant(forms[i]);
+                }
+            }
+        }
+
+        // ELIGIBLE STUDENTS LIST
+        else if (userchoice == 6)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                cout << "\n--- ELIGIBLE STUDENTS ---\n";
+                bool found = false;
+                displayHeader();
+                
+                for (int i = 0; i < index; i++)
+                {
+                    if (forms[i].age.year >= 1997 && forms[i].age.year <= 2006 && forms[i].avg_per > 49)
+                    {
+                        displayApplicant(forms[i]);
+                        found = true;
+                    }
+                }
+                
+                if (!found)
+                {
+                    cout << "\n*** No eligible students found ***\n";
+                }
+            }
+        }
+
+        // INELIGIBLE STUDENTS LIST
+        else if (userchoice == 7)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                cout << "\n--- INELIGIBLE STUDENTS ---\n";
+                bool found = false;
+                displayHeader();
+                
+                for (int i = 0; i < index; i++)
+                {
+                    if (forms[i].age.year < 1997 || forms[i].age.year > 2006 || forms[i].avg_per <= 49)
+                    {
+                        displayApplicant(forms[i]);
+                        found = true;
+                    }
+                }
+                
+                if (!found)
+                {
+                    cout << "\n*** No ineligible students found ***\n";
+                }
+            }
+        }
+
+        // EDIT THE DATA
+        else if (userchoice == 8)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available to edit ***\n";
+            }
+            else
+            {
+                int id;
+                cout << "\nEnter form number of applicant to edit: ";
+                cin >> id;
+                
+                if (id < 1 || id > issue_forms)
+                {
+                    cout << "\n*** Invalid form number or form not issued ***\n";
+                }
+                else
+                {
+                    int require = id - 1;
+                    int edit;
+                    
+                    do {
+                        menu1();
+                        cin >> edit;
+                        
+                        switch(edit) {
+                            case 1:
+                                cout << "Enter new name: ";
+                                cin >> forms[require].app_name;
+                                while (!chkname(forms[require].app_name))
+                                {
+                                    cout << "Invalid name! Re-enter: ";
+                                    cin >> forms[require].app_name;
+                                }
+                                cout << "*** Name updated successfully ***\n";
+                                break;
+                                
+                            case 2:
+                                cout << "Enter new CNIC: ";
+                                cin >> forms[require].app_nic;
+                                while (!chk_num(forms[require].app_nic))
+                                {
+                                    cout << "Invalid CNIC! Re-enter: ";
+                                    cin >> forms[require].app_nic;
+                                }
+                                cout << "*** CNIC updated successfully ***\n";
+                                break;
+                                
+                            case 3:
+                                cout << "Enter new phone #: ";
+                                cin >> forms[require].phone_num;
+                                while (!chk_num(forms[require].phone_num))
+                                {
+                                    cout << "Invalid phone #! Re-enter: ";
+                                    cin >> forms[require].phone_num;
+                                }
+                                cout << "*** Phone number updated successfully ***\n";
+                                break;
+                                
+                            case 4:
+                                cout << "Enter new city: ";
+                                cin >> forms[require].address.city;
+                                while (!chk_alpha(forms[require].address.city))
+                                {
+                                    cout << "Invalid city name! Re-enter: ";
+                                    cin >> forms[require].address.city;
+                                }
+                                cout << "*** City updated successfully ***\n";
+                                break;
+                                
+                            case 5:
+                                cout << "Enter new house number: ";
+                                cin >> forms[require].address.housenum;
+                                while (!chk_num(forms[require].address.housenum))
+                                {
+                                    cout << "Invalid house #! Re-enter: ";
+                                    cin >> forms[require].address.housenum;
+                                }
+                                cout << "*** House number updated successfully ***\n";
+                                break;
+                                
+                            case 6:
+                                cout << "Enter new street number: ";
+                                cin >> forms[require].address.street;
+                                while (!chk_num(forms[require].address.street))
+                                {
+                                    cout << "Invalid street #! Re-enter: ";
+                                    cin >> forms[require].address.street;
+                                }
+                                cout << "*** Street number updated successfully ***\n";
+                                break;
+                                
+                            case 7:
+                                cout << "Enter new discipline: ";
+                                cin >> forms[require].discipline;
+                                while (!chk_alpha(forms[require].discipline))
+                                {
+                                    cout << "Invalid discipline! Re-enter: ";
+                                    cin >> forms[require].discipline;
+                                }
+                                cout << "*** Discipline updated successfully ***\n";
+                                break;
+                                
+                            case 8:
+                                cout << "Enter new matric percentage: ";
+                                cin >> forms[require].metric_per;
+                                while (forms[require].metric_per < 0 || forms[require].metric_per > 100)
+                                {
+                                    cout << "Invalid %! Enter (0-100): ";
+                                    cin >> forms[require].metric_per;
+                                }
+                                forms[require].avg_per = (forms[require].metric_per + forms[require].inter_per) / 2;
+                                cout << "*** Matric percentage updated successfully ***\n";
+                                break;
+                                
+                            case 9:
+                                cout << "Enter new inter percentage: ";
+                                cin >> forms[require].inter_per;
+                                while (forms[require].inter_per < 0 || forms[require].inter_per > 100)
+                                {
+                                    cout << "Invalid %! Enter (0-100): ";
+                                    cin >> forms[require].inter_per;
+                                }
+                                forms[require].avg_per = (forms[require].metric_per + forms[require].inter_per) / 2;
+                                cout << "*** Inter percentage updated successfully ***\n";
+                                break;
+                                
+                            case 10:
+                                cout << "\n*** Exiting edit menu ***\n";
+                                break;
+                                
+                            default:
+                                cout << "\n*** Invalid option ***\n";
+                        }
+                    } while(edit != 10);
+                }
+            }
+        }
+
+        // SHOW MERIT LIST
+        else if (userchoice == 9)
+        {
+            if (index == 0)
+            {
+                cout << "\n*** No data available ***\n";
+            }
+            else
+            {
+                // Create a temporary array for eligible students only
+                AdmissionForm* eligible = new AdmissionForm[index];
+                int eligibleCount = 0;
+                
+                for (int i = 0; i < index; i++)
+                {
+                    if (forms[i].age.year >= 1997 && forms[i].age.year <= 2006 && forms[i].avg_per > 49)
+                    {
+                        eligible[eligibleCount] = forms[i];
+                        eligibleCount++;
+                    }
+                }
+                
+                if (eligibleCount == 0)
+                {
+                    cout << "\n*** No eligible students for merit list ***\n";
+                }
+                else
+                {
+                    // Sort eligible students based on avg_per
+                    sortByAvg(eligible, eligibleCount);
+                    
+                    cout << "\n=== MERIT LIST (Top 3 Eligible Students) ===\n";
+                    int topStudents = (eligibleCount < 3) ? eligibleCount : 3;
+                    displayHeader();
+                    
+                    for (int i = 0; i < topStudents; i++)
+                    {
+                        displayApplicant(eligible[i]);
+                    }
+                }
+                
+                delete[] eligible;
+            }
+        }
+
+        // EXIT THE CODE
+        else if (userchoice == 10)
+        {
+            cout << "\n        -----------------------\n";
+            cout << "        |     THANK YOU       |\n";
+            cout << "        |   Goodbye!          |\n";
+            cout << "        -----------------------\n";
+            break;
+        }
+        else
+        {
+            cout << "\n*** Invalid input! Please enter a number between 1-10 ***\n";
+        }
+        
+    } while (userchoice != 10);
+    
+    delete[] forms;
+    system("pause");
+    return 0;
+}
